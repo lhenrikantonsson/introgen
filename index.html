@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Intro Generator Iceberg Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --base: #001f3d;
+    --muted: #68778d;
+    --link: #0075db;
+    --bg-primary: #ffffff;
+    --bg-secondary: #fbfafc;
+    --bg-tertiary: #dfe4f0;
+    --bg-light: #f3f6fc;
+    --shadow: 0 24px 70px rgba(0, 31, 61, .16);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Open Sans", Arial, sans-serif;
+    color: var(--base);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(0,117,219,.11), transparent 30%),
+      radial-gradient(circle at 88% 0%, rgba(104,119,141,.18), transparent 28%),
+      linear-gradient(135deg, var(--bg-primary), var(--bg-light) 54%, var(--bg-primary));
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: min(1240px, calc(100vw - 24px));
+    margin: 18px auto;
+    display: grid;
+    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .panel {
+    min-width: 0;
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(0,31,61,.10);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .controls {
+    position: relative;
+    padding: 22px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .controls::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--base), var(--link), var(--muted));
+  }
+
+  .header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 8px 0 14px;
+  }
+
+  .mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--base);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -.035em;
+  }
+
+  .lede {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .section-title {
+    margin: 18px 0 2px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(0,31,61,.10);
+    color: var(--base);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  label {
+    display: block;
+    margin: 13px 0 7px;
+    color: var(--base);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .10em;
+    text-transform: uppercase;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid rgba(0,31,61,.12);
+    background: var(--bg-primary);
+    color: var(--base);
+    border-radius: 14px;
+    padding: 12px 13px;
+    font: inherit;
+    outline: 0;
+    transition: border-color .18s, box-shadow .18s;
+  }
+
+  input[type="color"] {
+    width: 50px;
+    height: 45px;
+    padding: 5px;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+
+  textarea {
+    min-height: 72px;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: rgba(0,117,219,.60);
+    box-shadow: 0 0 0 4px rgba(0,117,219,.10);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .color-control {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .color-control input[type="text"] {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    text-transform: lowercase;
+  }
+
+  .file-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .file-row input[type="file"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 14px;
+    padding: 13px 14px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .16s ease, filter .16s ease;
+  }
+
+  button:hover { transform: translateY(-1px); filter: brightness(1.03); }
+  button:active { transform: translateY(0); }
+
+  .primary-btn {
+    color: #fff;
+    background: linear-gradient(135deg, var(--base), var(--link));
+    box-shadow: 0 18px 42px rgba(0,117,219,.20);
+  }
+
+  .secondary {
+    color: var(--base);
+    background: var(--bg-primary);
+    border: 1px solid rgba(0,31,61,.13);
+  }
+
+  .mini {
+    white-space: nowrap;
+    padding: 11px 12px;
+    font-size: 13px;
+    flex: 0 0 auto;
+  }
+
+  .logo-note, .note {
+    margin: 10px 4px 2px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .preview {
+    padding: 14px;
+  }
+
+  .preview-head {
+    padding: 10px 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(0,31,61,.10);
+    color: var(--base);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--link);
+    box-shadow: 0 0 0 4px rgba(0,117,219,.13);
+  }
+
+  .stage {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0,31,61,.15);
+    background: var(--base);
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: var(--base);
+  }
+
+  .toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    max-width: min(440px, calc(100vw - 44px));
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--base);
+    color: white;
+    box-shadow: 0 18px 60px rgba(0,31,61,.28);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: .25s ease;
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; margin: 12px auto; }
+    .controls { max-height: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel controls">
+      <div class="header">
+        <div class="mark">↗</div>
+        <h1>Intro Generator Iceberg Pro</h1>
+      </div>
+      <p class="lede">Lag korte, profesjonelle introer med Open Sans, merkevarefarger, hvit-logo-sikker kontrast og nedlasting som HTML eller video.</p>
+
+      <div class="section-title">Logo</div>
+      <label for="logoUrl">Logo-URL</label>
+      <input id="logoUrl" value="https://tradesolution.no/app/uploads/2026/03/logo.svg" placeholder="Valgfri SVG-, PNG- eller JPG-URL" />
+
+      <label for="logoFile">Bygg logo inn i eksportert HTML</label>
+      <div class="file-row">
+        <input id="logoFile" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif" />
+        <button class="secondary mini" id="clearLogo" type="button">Tøm</button>
+      </div>
+      <p class="logo-note" id="logoState">Standardlogoen har innebygd reserve. Opplasting bygger logoen inn i filen, slik at eksporten blir helt selvstendig.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="logoFit">Logoform</label>
+          <select id="logoFit">
+            <option value="auto" selected>Auto</option>
+            <option value="wide">Bred</option>
+            <option value="compact">Kompakt</option>
+            <option value="tall">Høy</option>
+          </select>
+        </div>
+        <div>
+          <label for="logoScale">Logostørrelse</label>
+          <select id="logoScale">
+            <option value="normal" selected>Normal</option>
+            <option value="large">Stor</option>
+            
+          </select>
+        </div>
+      </div>
+
+      <label for="logoPlate">Logobakgrunn</label>
+      <select id="logoPlate">
+        <option value="auto" selected>Auto: uten ramme på mørk bakgrunn</option>
+        <option value="none">Ingen bakgrunn</option>
+        <option value="solid">Mørk plate uten ramme</option>
+      </select>
+
+      <div class="section-title">Text</div>
+      <label for="labelText">Introtekst</label>
+      <input id="labelText" placeholder="Optional" maxlength="42" />
+
+      <label for="titleText">Hovedtittel</label>
+      <textarea id="titleText" placeholder="Optional" maxlength="115"></textarea>
+
+      <label for="subtitleText">Undertittel</label>
+      <textarea id="subtitleText" placeholder="Optional" maxlength="160"></textarea>
+
+      <div class="grid-2">
+        <div>
+          <label for="line1">Metalinje 1</label>
+          <input id="line1" placeholder="Optional" maxlength="64" />
+        </div>
+        <div>
+          <label for="line2">Metalinje 2</label>
+          <input id="line2" placeholder="Optional" maxlength="64" />
+        </div>
+      </div>
+
+      <div class="section-title">Intro og fargetema</div>
+      <div class="grid-2">
+        <div>
+          <label for="version">Introtype</label>
+          <select id="version">
+            <option value="v1">Ren flate</option>
+            <option value="v2">Fokusramme</option>
+            <option value="v3" selected>Signal</option>
+            <option value="v4">Delt åpning</option>
+            <option value="v5">Sentrert premium</option>
+          </select>
+        </div>
+        <div>
+          <label for="themePreset">Fargetema</label>
+          <select id="themePreset">
+            <option value="dark" selected>Mørk</option>
+            <option value="light">Lys</option>
+            <option value="night">Blå natt</option>
+            <option value="neutral">Nøytral lys</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="duration">Lengde</label>
+      <select id="duration">
+        <option value="10000">10 sekunder</option>
+        <option value="12000" selected>12 sekunder</option>
+        <option value="15000">15 sekunder</option>
+        <option value="18000">18 sekunder</option>
+      </select>
+
+      <div class="section-title">Finjuster farger</div>
+      <div class="color-grid">
+        <div><label>Tekst base / mørk</label><div class="color-control"><input id="basePicker" type="color" value="#001f3d" /><input id="baseText" type="text" value="001f3d" /></div></div>
+        <div><label>Dempet tekst</label><div class="color-control"><input id="mutedPicker" type="color" value="#68778d" /><input id="mutedText" type="text" value="68778d" /></div></div>
+        <div><label>Lenke / blå</label><div class="color-control"><input id="linkPicker" type="color" value="#0075db" /><input id="linkText" type="text" value="0075db" /></div></div>
+        <div><label>Bakgrunn primær</label><div class="color-control"><input id="bgPrimaryPicker" type="color" value="#ffffff" /><input id="bgPrimaryText" type="text" value="ffffff" /></div></div>
+        <div><label>Bakgrunn sekundær</label><div class="color-control"><input id="bgSecondaryPicker" type="color" value="#fbfafc" /><input id="bgSecondaryText" type="text" value="fbfafc" /></div></div>
+        <div><label>Bakgrunn tertiær</label><div class="color-control"><input id="bgTertiaryPicker" type="color" value="#dfe4f0" /><input id="bgTertiaryText" type="text" value="dfe4f0" /></div></div>
+        <div><label>Bakgrunn lys</label><div class="color-control"><input id="bgLightPicker" type="color" value="#f3f6fc" /><input id="bgLightText" type="text" value="f3f6fc" /></div></div>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" id="fillSample">Fyll inn eksempel</button>
+        <button class="secondary" id="replay">Spill av på nytt</button>
+      </div>
+      <div class="actions">
+        <button class="primary-btn" id="downloadHtml">Last ned HTML</button>
+        <button class="primary-btn" id="recordWebm">Last ned video (WebM)</button>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="downloadAll">Last ned alle 5</button>
+        <button class="secondary" id="resetColors">Tilbakestill farger</button>
+      </div>
+
+      <p class="note">Introtype og fargetema er nå faktisk separate. Bytt introtype uten at fargene endres, eller bytt fargetema uten at animasjonstypen endres.</p>
+    </section>
+
+    <section class="panel preview">
+      <div class="preview-head">
+        <span>Forhåndsvisning</span>
+        <span class="status"><span class="status-dot"></span> 16:9 HTML</span>
+      </div>
+      <div class="stage">
+        <iframe id="preview" title="Intro preview"></iframe>
+      </div>
+      <p class="note">Eksportert HTML støtter URL-parametre: logo, label, title, subtitle, line1, line2, version, theme, duration, base, muted, link, bgPrimary, bgSecondary, bgTertiary, bgLight, logoFit, logoScale, logoPlate.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Klar.</div>
+
+<script>
+const DEFAULT_LOGO_URL = "https://tradesolution.no/app/uploads/2026/03/logo.svg";
+const DEFAULT_LOGO_DATA = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjEzLjg2IDEzLjU5IDE2OC4yOCAxNy4xNyI+PHBhdGgKICAgIGQ9Ik0xMy44NjIgMTMuNTkzOEgxNi42NTk0VjE2LjgxMkgyMC40NzY0VjE5LjQzODFIMTYuNjU5NFYyNS44NzQ2QzE2LjY1OTQgMjYuNjQ3IDE2Ljc5ODkgMjcuMTc5MSAxNy4wNzc3IDI3LjQ3MDlDMTcuMzc0IDI3Ljc2MjcgMTcuODUzMyAyNy45MDg2IDE4LjUxNTYgMjcuOTA4NkgyMC40MjQxVjMwLjQwNTlIMTcuOTQwNUMxNy4yMjU5IDMwLjQwNTkgMTYuNjA3MSAzMC4zMjg3IDE2LjA4NDMgMzAuMTc0MkMxNS41Nzg4IDMwLjAxOTcgMTUuMTYwNSAyOS43NjIzIDE0LjgyOTQgMjkuNDAxOEMxNC40OTgyIDI5LjA0MTQgMTQuMjU0MiAyOC41NjA4IDE0LjA5NzMgMjcuOTZDMTMuOTQwNSAyNy4zNTkzIDEzLjg2MiAyNi42MTI3IDEzLjg2MiAyNS43MjAxVjEzLjU5MzhaIgogICAgZmlsbD0id2hpdGUiPjwvcGF0aD48cGF0aAogICAgZD0iTTI5LjQ3MSAxNi44MTJWMTkuNDM4MUgyOC4yMzkzQzI3LjA1NDEgMTkuNDM4MSAyNi40NjE1IDIwLjAyMTcgMjYuNDYxNSAyMS4xODg4VjMwLjQwNTlIMjMuNjkwM1YyMC43NzY5QzIzLjY5MDMgMTkuNDAzOCAyMy45NjkxIDE4LjM5OTcgMjQuNTI2OSAxNy43NjQ2QzI1LjEwMiAxNy4xMjk1IDI2LjA2OTMgMTYuODEyIDI3LjQyODggMTYuODEySDI5LjQ3MVoiCiAgICBmaWxsPSJ3aGl0ZSI+PC9wYXRoPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIgogICAgZD0iTTc2Ljc3NzcgMTcuOTE5MUM3Ni4wNDU3IDE3LjE4MSA3NC44NjA1IDE2LjgxMiA3My4yMjIyIDE2LjgxMkg2OC43NTE2QzY3Ljg4MDEgMTYuODEyIDY3LjEzOTQgMTYuOTIzNiA2Ni41MjkzIDE3LjE0NjdDNjUuOTM2NyAxNy4zNjk4IDY1LjQ0IDE3LjY4NzQgNjUuMDM5MSAxOC4wOTkzQzY0LjY1NTcgMTguNDk0MSA2NC4zNzY4IDE4Ljk2NjEgNjQuMjAyNSAxOS41MTUzQzY0LjAyODIgMjAuMDY0NiA2My45NDExIDIwLjY1NjcgNjMuOTQxMSAyMS4yOTE4VjI1LjkyNjFDNjMuOTQxMSAyNi41NzgzIDY0LjAyODIgMjcuMTc5MSA2NC4yMDI1IDI3LjcyODNDNjQuMzc2OCAyOC4yNjA0IDY0LjY1NTcgMjguNzMyNCA2NS4wMzkxIDI5LjE0NDRDNjUuNDQgMjkuNTM5MSA2NS45MzY3IDI5Ljg0ODEgNjYuNTI5MyAzMC4wNzEyQzY3LjEzOTQgMzAuMjk0NCA2Ny44ODAxIDMwLjQwNTkgNjguNzUxNiAzMC40MDU5SDc2LjgzMjlWMjcuNzU0MUg2OC43NTE2QzY3Ljk4NDcgMjcuNzU0MSA2Ny40MzU3IDI3LjU4MjQgNjcuMTA0NSAyNy4yMzkyQzY2Ljc5MDggMjYuODc4NyA2Ni42MzM5IDI2LjQyMzkgNjYuNjMzOSAyNS44NzQ2VjI0Ljg5NjNINzMuMTk2Qzc0Ljg4NjcgMjQuODk2MyA3Ni4wODkzIDI0LjU2MTYgNzYuODAzOSAyMy44OTIyQzc3LjUxODUgMjMuMjA1NiA3Ny44NzU4IDIyLjIzNTggNzcuODc1OCAyMC45ODI5Qzc3Ljg3NTggMTkuNjYxMiA3Ny41MDk4IDE4LjY0IDc2Ljc3NzcgMTcuOTE5MVpNNzMuMTE3NiAyMi43NTkzSDY2LjYzMzlWMjEuMzE3NkM2Ni42MzM5IDIwLjc4NTUgNjYuNzkwOCAyMC4zMzkyIDY3LjEwNDUgMTkuOTc4OEM2Ny40MzU3IDE5LjYxODMgNjcuOTg0NyAxOS40MzgxIDY4Ljc1MTYgMTkuNDM4MUg3My4xOTZDNzMuODc1OCAxOS40MzgxIDc0LjM3MjUgMTkuNTkyNiA3NC42ODYyIDE5LjkwMTVDNzQuOTk5OSAyMC4yMTA1IDc1LjE1NjggMjAuNjIyNCA3NS4xNTY4IDIxLjEzNzNDNzUuMTU2OCAyMS42MzUxIDc0Ljk5OTkgMjIuMDI5OSA3NC42ODYyIDIyLjMyMTdDNzQuMzg5OSAyMi42MTM0IDczLjg2NyAyMi43NTkzIDczLjExNzYgMjIuNzU5M1oiCiAgICBmaWxsPSJ3aGl0ZSI+PC9wYXRoPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIgogICAgZD0iTTM1LjI1ODUgMzAuNDA2QzMzLjYyMDEgMzAuNDA2IDMyLjQzNDkgMzAuMDM2OSAzMS43MDI5IDI5LjI5ODlDMzAuOTcwOSAyOC41NzggMzAuNjA0OSAyNy41NTY3IDMwLjYwNDkgMjYuMjM1MUMzMC42MDQ5IDI0Ljk4MjEgMzAuOTYyMiAyNC4wMTI0IDMxLjY3NjggMjMuMzI1OEMzMi4zOTE0IDIyLjY1NjQgMzMuNTk0IDIyLjMyMTcgMzUuMjg0NiAyMi4zMjE3TDQxLjg0NjcgMjIuMzIxN1YyMS4zNDM0QzQxLjg0NjcgMjAuNzk0MSA0MS42ODk5IDIwLjMzOTMgNDEuMzc2MSAxOS45Nzg4QzQxLjA0NSAxOS42MzU1IDQwLjQ5NiAxOS40NjM5IDM5LjcyOTEgMTkuNDYzOUgzMy4xMDAyVjE2LjgxMkwzOS43MjkxIDE2LjgxMkM0MC42MDA1IDE2LjgxMiA0MS4zNDEzIDE2LjkyMzYgNDEuOTUxMyAxNy4xNDY3QzQyLjU0MzkgMTcuMzY5OSA0My4wNDA2IDE3LjY3ODggNDMuNDQxNSAxOC4wNzM2QzQzLjgyNDkgMTguNDg1NSA0NC4xMDM4IDE4Ljk1NzYgNDQuMjc4MSAxOS40ODk2QzQ0LjQ1MjQgMjAuMDM4OSA0NC41Mzk1IDIwLjYzOTYgNDQuNTM5NSAyMS4yOTE5VjI1LjkyNjFDNDQuNTM5NSAyNi41NjEyIDQ0LjQ1MjQgMjcuMTUzNCA0NC4yNzgxIDI3LjcwMjZDNDQuMTAzOCAyOC4yNTE5IDQzLjgyNDkgMjguNzIzOSA0My40NDE1IDI5LjExODdDNDMuMDQwNiAyOS41MzA2IDQyLjU0MzkgMjkuODQ4MSA0MS45NTEzIDMwLjA3MTNDNDEuMzQxMyAzMC4yOTQ0IDQwLjYwMDUgMzAuNDA2IDM5LjcyOTEgMzAuNDA2TDM1LjI1ODUgMzAuNDA2Wk00MS44NDY3IDI0LjQ1ODZIMzUuMzYzQzM0LjYxMzYgMjQuNDU4NiAzNC4wOTA3IDI0LjYwNDUgMzMuNzk0NCAyNC44OTYzQzMzLjQ4MDcgMjUuMTg4MSAzMy4zMjM4IDI1LjU4MjkgMzMuMzIzOCAyNi4wODA2QzMzLjMyMzggMjYuNTk1NSAzMy40ODA3IDI3LjAwNzUgMzMuNzk0NCAyNy4zMTY0QzM0LjEwODEgMjcuNjI1NCAzNC42MDQ5IDI3Ljc3OTkgMzUuMjg0NiAyNy43Nzk5SDM5LjcyOTFDNDAuNDk2IDI3Ljc3OTkgNDEuMDQ1IDI3LjU5OTYgNDEuMzc2MSAyNy4yMzkyQzQxLjY4OTkgMjYuODc4OCA0MS44NDY3IDI2LjQzMjUgNDEuODQ2NyAyNS45MDA0VjI0LjQ1ODZaIgogICAgZmlsbD0id2hpdGUiPjwvcGF0aD48cGF0aAogICAgZD0iTTkxLjc3MjQgMTkuNDM4MVYxNi44MTJIODQuODM4NEM4My4yMzUgMTYuODEyIDgyLjA4NDYgMTcuMTcyNCA4MS4zODc1IDE3Ljg5MzNDODAuNjkwMyAxOC41OTcxIDgwLjM0MTcgMTkuNTU4MiA4MC4zNDE3IDIwLjc3NjlDODAuMzQxNyAyMS4yOTE4IDgwLjQxMTQgMjEuNzg5NiA4MC41NTA5IDIyLjI3MDJDODAuNjkwMyAyMi43NTA4IDgwLjkzNDMgMjMuMTc5OSA4MS4yODI5IDIzLjU1NzVDODEuNjQ4OSAyMy45MTc5IDgyLjEzNjkgMjQuMjA5NyA4Mi43NDY5IDI0LjQzMjhDODMuMzU3IDI0LjYzODggODQuMTQxMyAyNC43NDE4IDg1LjA5OTkgMjQuNzQxOEg4OC4zNjc5Qzg5LjA2NSAyNC43NDE4IDg5LjU2MTggMjQuODYxOSA4OS44NTgxIDI1LjEwMjJDOTAuMTcxOCAyNS4zMjU0IDkwLjMyODcgMjUuNzExNiA5MC4zMjg3IDI2LjI2MDhDOTAuMzI4NyAyNi43OTI5IDkwLjE4OTIgMjcuMTc5MSA4OS45MTAzIDI3LjQxOTRDODkuNjMxNSAyNy42NDI1IDg5LjE2OTYgMjcuNzU0MSA4OC41MjQ3IDI3Ljc1NDFIODAuNDk4NlYzMC40MDU5SDg4LjUyNDdDODkuMzI2NSAzMC40MDU5IDkwLjAxNDkgMzAuMzAyOSA5MC41OTAxIDMwLjA5N0M5MS4xNjUzIDI5Ljg5MSA5MS42MzU5IDI5LjYwNzggOTIuMDAxOSAyOS4yNDczQzkyLjM2NzkgMjguODg2OSA5Mi42MjkzIDI4LjQ1NzggOTIuNzg2MiAyNy45NkM5Mi45NjA1IDI3LjQ0NTEgOTMuMDQ3NiAyNi44ODczIDkzLjA0NzYgMjYuMjg2NkM5My4wNDc2IDI1Ljc1NDUgOTIuOTc3OSAyNS4yNTY3IDkyLjgzODUgMjQuNzkzM0M5Mi42OTkgMjQuMzI5OSA5Mi40NDYzIDIzLjkyNjUgOTIuMDgwMyAyMy41ODMyQzkxLjczMTcgMjMuMjM5OSA5MS4yNDM3IDIyLjk2NTMgOTAuNjE2MiAyMi43NTkzQzkwLjAwNjIgMjIuNTUzNCA4OS4yMjE5IDIyLjQ1MDQgODguMjYzMyAyMi40NTA0SDg1LjAyMTVDODQuMjU0NiAyMi40NTA0IDgzLjczMTcgMjIuMzMwMiA4My40NTI4IDIyLjA4OTlDODMuMTkxNCAyMS44MzI1IDgzLjA2MDcgMjEuNDYzNSA4My4wNjA3IDIwLjk4MjlDODMuMDYwNyAyMC40Njc5IDgzLjIwMDEgMjAuMDgxOCA4My40NzkgMTkuODI0M0M4My43NTc4IDE5LjU2NjggODQuMjE5NyAxOS40MzgxIDg0Ljg2NDYgMTkuNDM4MUg5MS43NzI0WiIKICAgIGZpbGw9IndoaXRlIj48L3BhdGg+PHBhdGgKICAgIGQ9Ik0xMzUuNTEgMTMuNTkzOEgxMzguMzA3VjE2LjgxMkgxNDIuMTI0VjE5LjQzODFIMTM4LjMwN1YyNS44NzQ2QzEzOC4zMDcgMjYuNjQ3IDEzOC40NDcgMjcuMTc5MSAxMzguNzI2IDI3LjQ3MDlDMTM5LjAyMiAyNy43NjI3IDEzOS41MDEgMjcuOTA4NiAxNDAuMTYzIDI3LjkwODZIMTQyLjA3MlYzMC40MDU5SDEzOS41ODhDMTM4Ljg3NCAzMC40MDU5IDEzOC4yNTUgMzAuMzI4NyAxMzcuNzMyIDMwLjE3NDJDMTM3LjIyNyAzMC4wMTk3IDEzNi44MDggMjkuNzYyMyAxMzYuNDc3IDI5LjQwMThDMTM2LjE0NiAyOS4wNDE0IDEzNS45MDIgMjguNTYwOCAxMzUuNzQ1IDI3Ljk2QzEzNS41ODggMjcuMzU5MyAxMzUuNTEgMjYuNjEyNyAxMzUuNTEgMjUuNzIwMVYxMy41OTM4WiIKICAgIGZpbGw9IndoaXRlIj48L3BhdGg+PHBhdGggZD0iTTE0OC4yNjEgMzAuNDA1OVYxNi44MTJIMTQ1LjQ5VjMwLjQwNTlIMTQ4LjI2MVoiIGZpbGw9IndoaXRlIj48L3BhdGg+PHBhdGgKICAgIGQ9Ik0xNzUuMTg0IDE2LjgxMkMxNzcuNTM3IDE2LjgxMiAxNzkuMjggMTcuMzM1NSAxODAuNDEyIDE4LjM4MjVDMTgxLjU2MyAxOS40MTI0IDE4Mi4xMzggMjAuODcxMyAxODIuMTM4IDIyLjc1OTNWMzAuNDA1OUgxNzkuMzQxVjIyLjc1OTNDMTc5LjM0MSAyMS42NzggMTc5LjAwOSAyMC44NTQxIDE3OC4zNDcgMjAuMjg3N0MxNzcuNzAyIDE5LjcyMTMgMTc2LjY0OCAxOS40MzgxIDE3NS4xODQgMTkuNDM4MUgxNzEuMzg3QzE3MS4xNiAxOS40MzgxIDE3MS4wNDcgMTkuNTY2OCAxNzEuMDQ3IDE5LjgyNDNWMzAuNDA1OUgxNjguMjc2VjE4LjkyMzJDMTY4LjI3NiAxOC4xMTY1IDE2OC40MjQgMTcuNTY3MiAxNjguNzIgMTcuMjc1NEMxNjkuMDE3IDE2Ljk2NjUgMTY5LjUxMyAxNi44MTIgMTcwLjIxMSAxNi44MTJIMTc1LjE4NFoiCiAgICBmaWxsPSJ3aGl0ZSI+PC9wYXRoPjxwYXRoCiAgICBkPSJNMTIwLjE4MSAyOC44MzU0QzEyMS4zMTQgMjkuODgyNSAxMjMuMDU3IDMwLjQwNiAxMjUuNDEgMzAuNDA2SDEzMC4zODNDMTMxLjA4IDMwLjQwNiAxMzEuNTc3IDMwLjI1MTUgMTMxLjg3MyAyOS45NDI1QzEzMi4xNyAyOS42NTA3IDEzMi4zMTggMjkuMTAxNSAxMzIuMzE4IDI4LjI5NDhWMTYuODEySDEyOS41NDZWMjcuMzkzN0MxMjkuNTQ2IDI3LjY1MTEgMTI5LjQzMyAyNy43Nzk5IDEyOS4yMDcgMjcuNzc5OUgxMjUuNDFDMTIzLjk0NiAyNy43Nzk5IDEyMi44OTEgMjcuNDk2NyAxMjIuMjQ2IDI2LjkzMDJDMTIxLjU4NCAyNi4zNjM4IDEyMS4yNTMgMjUuNTQgMTIxLjI1MyAyNC40NTg2VjE2LjgxMkgxMTguNDU2VjI0LjQ1ODZDMTE4LjQ1NiAyNi4zNDY3IDExOS4wMzEgMjcuODA1NiAxMjAuMTgxIDI4LjgzNTRaIgogICAgZmlsbD0id2hpdGUiPjwvcGF0aD48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIKICAgIGQ9Ik05NS4wNTYxIDIzLjYwOUM5NS4wNTYxIDI3LjU2MDcgOTguMzA5MiAzMC43NjQyIDEwMi4zMjIgMzAuNzY0MkMxMDYuMzM1IDMwLjc2NDIgMTA5LjU4OCAyNy41NjA3IDEwOS41ODggMjMuNjA5QzEwOS41ODggMTkuNjU3MiAxMDYuMzM1IDE2LjQ1MzcgMTAyLjMyMiAxNi40NTM3Qzk4LjMwOTIgMTYuNDUzNyA5NS4wNTYxIDE5LjY1NzIgOTUuMDU2MSAyMy42MDlaTTk3Ljc3ODQgMjMuNjA5Qzk3Ljc3ODQgMjYuMTc4MyA5OS43MTI5IDI4LjI2MTEgMTAyLjMyMiAyOC4yNjExQzEwNC45MzEgMjguMjYxMSAxMDYuODYzIDI2LjE3ODMgMTA2Ljg2MyAyMy42MDlDMTA2Ljg2MyAyMS4wMzk3IDEwNC45MzEgMTguOTU2OCAxMDIuMzIyIDE4Ljk1NjhDOTkuNzEyOSAxOC45NTY4IDk3Ljc3ODQgMjEuMDM5NyA5Ny43Nzg0IDIzLjYwOVoiCiAgICBmaWxsPSJ3aGl0ZSI+PC9wYXRoPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIgogICAgZD0iTTE1OC40NjEgMzAuNzY0MkMxNTQuNDQ4IDMwLjc2NDIgMTUxLjE5NSAyNy41NjA3IDE1MS4xOTUgMjMuNjA5QzE1MS4xOTUgMTkuNjU3MiAxNTQuNDQ4IDE2LjQ1MzcgMTU4LjQ2MSAxNi40NTM3QzE2Mi40NzQgMTYuNDUzNyAxNjUuNzI3IDE5LjY1NzIgMTY1LjcyNyAyMy42MDlDMTY1LjcyNyAyNy41NjA3IDE2Mi40NzQgMzAuNzY0MiAxNTguNDYxIDMwLjc2NDJaTTE1OC40NjEgMjguMjYxMUMxNTUuODUyIDI4LjI2MTEgMTUzLjkxNyAyNi4xNzgzIDE1My45MTcgMjMuNjA5QzE1My45MTcgMjEuMDM5NyAxNTUuODUyIDE4Ljk1NjggMTU4LjQ2MSAxOC45NTY4QzE2MS4wNyAxOC45NTY4IDE2My4wMDIgMjEuMDM5NyAxNjMuMDAyIDIzLjYwOUMxNjMuMDAyIDI2LjE3ODMgMTYxLjA3IDI4LjI2MTEgMTU4LjQ2MSAyOC4yNjExWiIKICAgIGZpbGw9IndoaXRlIj48L3BhdGg+PHBhdGggZD0iTTExMi4xMjkgMTMuNTkzOFYzMC40MDU5SDExNC45VjEzLjU5MzhIMTEyLjEyOVoiIGZpbGw9IndoaXRlIj48L3BhdGg+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiCiAgICBkPSJNNTguMDk0NCAxNi44MTJWMTMuNTkzOEg2MC44OTE4VjI0LjU4NzNDNjAuODkxOCAyNi41NjEyIDYwLjQ1NjEgMjguMDI4NyA1OS41ODQ2IDI4Ljk4OTlDNTguNzMwNiAyOS45MzM5IDU3LjQ3NTcgMzAuNDA1OSA1NS44MTk5IDMwLjQwNTlINTMuMDkyMkM1MS4yNDQ3IDMwLjQwNTkgNDkuNzgwNyAyOS44NDgxIDQ4LjcwMDEgMjguNzMyNEM0Ny42MzY5IDI3LjYxNjggNDcuMTA1MyAyNS45MDg5IDQ3LjEwNTMgMjMuNjA4OUM0Ny4xMDUzIDIxLjMwOSA0Ny42MzY5IDE5LjYwMTEgNDguNzAwMSAxOC40ODU1QzQ5Ljc4MDcgMTcuMzY5OCA1MS4yNDQ3IDE2LjgxMiA1My4wOTIyIDE2LjgxMkg1OC4wOTQ0Wk01NS4wMDk1IDI3Ljc1NDFDNTYuMTI0OSAyNy43NTQxIDU2LjkxOCAyNy40OTY2IDU3LjM4ODUgMjYuOTgxN0M1Ny44NTkxIDI2LjQ2NjggNTguMDk0NCAyNS42MjU3IDU4LjA5NDQgMjQuNDU4NlYxOS40MzgxSDUzLjM1MzdDNTIuMTUxMSAxOS40MzgxIDUxLjI3MDkgMTkuNzY0MiA1MC43MTMyIDIwLjQxNjRDNTAuMTcyOCAyMS4wNjg3IDQ5LjkwMjcgMjIuMTMyOCA0OS45MDI3IDIzLjYwODlDNDkuOTAyNyAyNS4wODUxIDUwLjE3MjggMjYuMTQ5MiA1MC43MTMyIDI2LjgwMTVDNTEuMjcwOSAyNy40MzY1IDUyLjE1MTEgMjcuNzU0MSA1My4zNTM3IDI3Ljc1NDFINTUuMDA5NVoiCiAgICBmaWxsPSJ3aGl0ZSI+PC9wYXRoPjwvc3ZnPg==";
+
+const $ = (id) => document.getElementById(id);
+const colorNames = ["base", "muted", "link", "bgPrimary", "bgSecondary", "bgTertiary", "bgLight"];
+const colorDefaults = {
+  base: "#001f3d",
+  muted: "#68778d",
+  link: "#0075db",
+  bgPrimary: "#ffffff",
+  bgSecondary: "#fbfafc",
+  bgTertiary: "#dfe4f0",
+  bgLight: "#f3f6fc"
+};
+
+const themePresets = {
+  dark: {
+    mode: "dark",
+    base: "#001f3d",
+    muted: "#9facbf",
+    link: "#0075db",
+    bgPrimary: "#ffffff",
+    bgSecondary: "#fbfafc",
+    bgTertiary: "#dfe4f0",
+    bgLight: "#f3f6fc",
+    logoPlate: "auto"
+  },
+  light: {
+    mode: "light",
+    base: "#001f3d",
+    muted: "#68778d",
+    link: "#0075db",
+    bgPrimary: "#ffffff",
+    bgSecondary: "#fbfafc",
+    bgTertiary: "#dfe4f0",
+    bgLight: "#f3f6fc",
+    logoPlate: "auto"
+  },
+  night: {
+    mode: "dark",
+    base: "#00172d",
+    muted: "#aebccd",
+    link: "#1c8cff",
+    bgPrimary: "#ffffff",
+    bgSecondary: "#f6f9ff",
+    bgTertiary: "#d8e5f6",
+    bgLight: "#eef5ff",
+    logoPlate: "auto"
+  },
+  neutral: {
+    mode: "light",
+    base: "#10243a",
+    muted: "#68778d",
+    link: "#0075db",
+    bgPrimary: "#ffffff",
+    bgSecondary: "#fbfafc",
+    bgTertiary: "#dfe4f0",
+    bgLight: "#fbfafc",
+    logoPlate: "auto"
+  }
+};
+
+const inputIds = [
+  "logoUrl", "logoFit", "logoScale", "logoPlate", "labelText", "titleText", "subtitleText",
+  "line1", "line2", "version", "themePreset", "duration",
+  "baseText", "mutedText", "linkText", "bgPrimaryText", "bgSecondaryText", "bgTertiaryText", "bgLightText"
+];
+
+let embeddedLogo = "";
+let lastForhåndsvisningUrl = "";
+
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function raw(id) {
+  return $(id).value.trim();
+}
+
+function normalizeHex(value, fallback) {
+  let v = String(value || "").trim().replace(/^#/, "").toLowerCase();
+  if (/^[0-9a-f]{3}$/.test(v)) v = v.split("").map(ch => ch + ch).join("");
+  if (/^[0-9a-f]{6}$/.test(v)) return "#" + v;
+  return fallback || "#000000";
+}
+
+function rgbParts(hex) {
+  const h = normalizeHex(hex, "#000000").slice(1);
+  return [
+    parseInt(h.slice(0, 2), 16),
+    parseInt(h.slice(2, 4), 16),
+    parseInt(h.slice(4, 6), 16)
+  ].join(",");
+}
+
+function getColors() {
+  const colors = {};
+  colorNames.forEach(name => {
+    colors[name] = normalizeHex(raw(name + "Text"), colorDefaults[name]);
+  });
+  return colors;
+}
+
+function getThemePreset() {
+  return themePresets[raw("themePreset")] || themePresets.dark;
+}
+
+function applyThemePreset() {
+  const preset = getThemePreset();
+  colorNames.forEach((key) => {
+    if (preset[key]) {
+      $(key + "Picker").value = preset[key];
+      $(key + "Text").value = preset[key].slice(1);
+    }
+  });
+  if (preset.logoPlate && $("logoPlate")) $("logoPlate").value = preset.logoPlate;
+  renderForhåndsvisning();
+}
+
+function getLogo() {
+  return embeddedLogo || raw("logoUrl") || DEFAULT_LOGO_URL || DEFAULT_LOGO_DATA;
+}
+
+function getData(overrideVersjon) {
+  return {
+    logoUrl: getLogo(),
+    fallbackLogo: DEFAULT_LOGO_DATA,
+    logoFit: raw("logoFit") || "auto",
+    logoScale: raw("logoScale") || "normal",
+    logoPlate: raw("logoPlate") || "auto",
+    label: raw("labelText"),
+    title: raw("titleText"),
+    subtitle: raw("subtitleText"),
+    line1: raw("line1"),
+    line2: raw("line2"),
+    version: overrideVersjon || raw("version") || "v3",
+    theme: raw("themePreset") || "dark",
+    themeMode: getThemePreset().mode || "dark",
+    duration: Number(raw("duration") || 12000),
+    colors: getColors()
+  };
+}
+
+function fileToken(value, fallback) {
+  const cleaned = String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 54);
+  return cleaned || fallback;
+}
+
+function lockupMarkup(d, extraClass) {
+  if (!d.logoUrl) return "";
+  return '<div class="logo-plate ' + (extraClass || "") + '"><img class="logo-img" src="' + esc(d.logoUrl) + '" alt="" onerror="this.onerror=null;this.src=\'' + esc(d.fallbackLogo || "") + '\';"></div>';
+}
+
+function introMarkup(d) {
+  const brandbar = d.logoUrl ? '<header class="brandbar">' + lockupMarkup(d, "") + '</header>' : "";
+  const label = d.label ? '<div class="label">' + esc(d.label) + '</div>' : "";
+  const title = d.title ? '<h1>' + esc(d.title) + '</h1>' : "";
+  const subtitle = d.subtitle ? '<p class="subtitle">' + esc(d.subtitle) + '</p>' : "";
+  const meta = (d.line1 || d.line2)
+    ? '<div class="meta">' + (d.line1 ? '<span>' + esc(d.line1) + '</span>' : "") + (d.line2 ? '<span>' + esc(d.line2) + '</span>' : "") + '</div>'
+    : "";
+  const content = (d.label || d.title || d.subtitle || d.line1 || d.line2)
+    ? '<main class="content"><div class="copy">' + label + title + subtitle + meta + '</div></main>'
+    : "";
+  const slate = (d.logoUrl || d.label || d.title)
+    ? '<section class="slate"><div class="slate-inner">' + lockupMarkup(d, "slate-lockup") + (d.title ? '<div class="slate-title">' + esc(d.title) + '</div>' : "") + (d.label ? '<div class="slate-label">' + esc(d.label) + '</div>' : "") + '</div></section>'
+    : "";
+  return brandbar + content + slate;
+}
+
+function introCss(d) {
+  const c = d.colors;
+  return `@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
+:root{
+  --duration:${d.duration}ms;
+  --base:${c.base};
+  --muted:${c.muted};
+  --link:${c.link};
+  --bg-primary:${c.bgPrimary};
+  --bg-secondary:${c.bgSecondary};
+  --bg-tertiary:${c.bgTertiary};
+  --bg-light:${c.bgLight};
+  --base-rgb:${rgbParts(c.base)};
+  --muted-rgb:${rgbParts(c.muted)};
+  --link-rgb:${rgbParts(c.link)};
+  --bg-primary-rgb:${rgbParts(c.bgPrimary)};
+  --bg-secondary-rgb:${rgbParts(c.bgSecondary)};
+  --bg-tertiary-rgb:${rgbParts(c.bgTertiary)};
+  --bg-light-rgb:${rgbParts(c.bgLight)};
+  --logo-w:clamp(150px,18vw,310px);
+  --logo-h:clamp(48px,7vw,88px);
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;font-family:"Open Sans",Arial,sans-serif;background:var(--base);color:var(--base)}
+.scene{position:relative;width:100vw;height:100vh;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 16% 14%,rgba(var(--link-rgb),.12),transparent 30%),radial-gradient(circle at 88% 8%,rgba(var(--muted-rgb),.18),transparent 25%),linear-gradient(135deg,var(--bg-primary),var(--bg-light))}
+.scene:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(var(--base-rgb),.10) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--base-rgb),.10) 1px,transparent 1px);background-size:74px 74px;opacity:.20;animation:gridDrift var(--duration) linear forwards}
+.scene:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 50%,rgba(var(--base-rgb),.08) 100%);pointer-events:none;z-index:30}.theme-dark{background:linear-gradient(135deg,#001428,var(--base) 58%,#002a4f);color:#fff}
+.theme-dark:before{opacity:.14;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px)}
+.theme-dark .main-shape{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.12)}
+.theme-dark h1,.theme-dark .slate-title{color:#fff}
+.theme-dark .subtitle{color:rgba(255,255,255,.74)}
+.theme-dark .label,.theme-dark .slate-label{color:#fff}
+.theme-dark .meta span{color:#fff;background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.14)}
+.theme-dark .ring{border-color:rgba(255,255,255,.13)}
+.theme-dark .slate{background:radial-gradient(circle at 50% 45%,rgba(var(--link-rgb),.22),transparent 36%),linear-gradient(135deg,#001428,var(--base))}
+.theme-light{background:radial-gradient(circle at 16% 14%,rgba(var(--link-rgb),.12),transparent 30%),radial-gradient(circle at 88% 8%,rgba(var(--muted-rgb),.18),transparent 25%),linear-gradient(135deg,var(--bg-primary),var(--bg-light));color:var(--base)}
+.theme-light h1,.theme-light .slate-title{color:var(--base)}
+.theme-light .subtitle{color:var(--muted)}
+.theme-light .label,.theme-light .slate-label{color:var(--link)}
+.theme-light .meta span{color:var(--base);background:rgba(var(--bg-primary-rgb),.92);border-color:rgba(var(--base-rgb),.12)}
+.theme-light .main-shape{background:rgba(var(--bg-primary-rgb),.84);border-color:rgba(var(--base-rgb),.10)}
+.theme-light .ring{border-color:rgba(var(--base-rgb),.11)}
+.theme-light .slate{background:radial-gradient(circle at 50% 45%,rgba(var(--link-rgb),.10),transparent 36%),linear-gradient(135deg,rgba(var(--bg-primary-rgb),.98),rgba(var(--bg-light-rgb),.98))}
+.tone-night{background:linear-gradient(135deg,#000f20,var(--base) 58%,#00305c)}
+
+.brandbar{position:absolute;left:7vw;right:7vw;top:6.2vh;display:flex;align-items:center;z-index:12;opacity:0;transform:translateY(-14px);animation:topIn 900ms ease calc(var(--duration) * .05) forwards}
+.logo-plate{display:inline-flex;align-items:center;justify-content:center;min-width:calc(var(--logo-w) + 42px);height:calc(var(--logo-h) + 26px);padding:13px 21px;border-radius:18px;background:transparent;box-shadow:none;border:0}
+.logo-img{display:block;width:auto;height:auto;max-width:var(--logo-w);max-height:var(--logo-h);object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.16))}
+.fit-wide{--logo-w:clamp(230px,24vw,430px);--logo-h:clamp(48px,6vw,82px)}
+.fit-compact{--logo-w:clamp(110px,13vw,210px);--logo-h:clamp(48px,7vw,84px)}
+.fit-tall{--logo-w:clamp(120px,15vw,240px);--logo-h:clamp(70px,10vw,130px)}
+.scale-large{--logo-w:clamp(210px,25vw,420px);--logo-h:clamp(58px,8vw,112px)}
+.scale-xlarge{--logo-w:clamp(260px,31vw,520px);--logo-h:clamp(70px,10vw,142px)}
+.content{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:12vh 8vw 10vh}
+.copy{width:min(1040px,86vw)}
+.label{display:flex;align-items:center;gap:14px;color:var(--link);font-size:clamp(13px,1.25vw,18px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:translateY(20px);animation:copyIn 760ms ease calc(var(--duration) * .34) forwards}
+.label:before{content:"";width:44px;height:3px;border-radius:999px;background:var(--link)}
+h1{margin:.20em 0 .24em;font-size:clamp(40px,6.2vw,92px);line-height:.92;letter-spacing:-.052em;color:var(--base);font-weight:600;opacity:0;transform:translateY(30px);animation:copyIn 980ms cubic-bezier(.18,.84,.18,1) calc(var(--duration) * .39) forwards}
+.subtitle{width:min(790px,100%);margin:0;color:var(--muted);font-size:clamp(17px,2vw,28px);font-weight:400;line-height:1.38;opacity:0;transform:translateY(22px);animation:copyIn 840ms ease calc(var(--duration) * .47) forwards}
+.meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px;opacity:0;transform:translateY(20px);animation:copyIn 780ms ease calc(var(--duration) * .54) forwards}
+.meta span{color:var(--base);background:rgba(var(--bg-primary-rgb),.92);border:1px solid rgba(var(--base-rgb),.12);border-radius:999px;padding:11px 15px;font-size:clamp(12px,1.12vw,15px);font-weight:700}
+.footer-line{position:absolute;left:7vw;right:7vw;bottom:6.8vh;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--base-rgb),.20),transparent);z-index:11;transform:scaleX(0);animation:scaleLine 1200ms ease calc(var(--duration) * .18) forwards}
+.final-flash{position:absolute;inset:0;z-index:28;background:radial-gradient(circle at center,rgba(var(--bg-primary-rgb),.56),rgba(var(--link-rgb),.10) 28%,transparent 55%);opacity:0;animation:endFlash var(--duration) linear forwards;pointer-events:none}
+.panel-shape{position:absolute;border-radius:28px;background:rgba(var(--bg-primary-rgb),.84);border:1px solid rgba(var(--base-rgb),.10);box-shadow:0 38px 90px rgba(var(--base-rgb),.12);backdrop-filter:blur(14px)}
+.main-shape{left:8vw;right:8vw;top:22vh;bottom:14vh;opacity:0;transform:translateY(48px) scale(.96);animation:shapeIn 1200ms cubic-bezier(.18,.84,.18,1) calc(var(--duration) * .16) forwards,softFloat calc(var(--duration) * .62) ease-in-out calc(var(--duration) * .30) forwards}
+.line-pass{position:absolute;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--link),rgba(var(--bg-primary-rgb),.92),transparent);box-shadow:0 0 28px rgba(var(--link-rgb),.30);transform:translateX(-120%);animation:sweepLine 1900ms cubic-bezier(.18,.84,.18,1) calc(var(--duration) * .20) forwards}
+.signal-point{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--link);box-shadow:0 0 0 7px rgba(var(--link-rgb),.12);opacity:0;animation:pointIn 700ms ease calc(var(--duration) * .31) forwards}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(var(--base-rgb),.11)}
+.ring:after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid transparent;border-top-color:var(--link);border-right-color:var(--link);animation:rotateRing 12s linear infinite}
+.slate{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(var(--link-rgb),.10),transparent 36%),linear-gradient(135deg,rgba(var(--bg-primary-rgb),.98),rgba(var(--bg-light-rgb),.98));opacity:0;transform:scale(1.02);animation:finalIn 1000ms ease calc(var(--duration) * .79) forwards}
+.slate-inner{text-align:center;width:min(850px,82vw);display:grid;justify-items:center}
+.slate-lockup{margin-bottom:26px}
+.slate-title{color:var(--base);font-size:clamp(35px,5.5vw,84px);line-height:.96;letter-spacing:-.045em;font-weight:700}
+.slate-label{margin-top:22px;color:var(--link);font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.v1 .main-shape{inset:22vh 8vw 15vh}.v1 .line-pass.l1{left:0;right:0;top:31vh}.v1 .line-pass.l2{left:0;right:0;bottom:25vh;animation-delay:calc(var(--duration) * .25)}.v1 .ring.r1{width:28vw;height:28vw;right:-7vw;top:22vh;opacity:.42}.v1 .signal-point.p1{right:17vw;top:29vh}
+.v2 .main-shape{inset:18vh auto 16vh 9vw;width:38vw}.v2 .panel-shape.side{right:9vw;top:24vh;width:34vw;height:42vh;opacity:0;transform:translateX(60px) rotate(1deg);animation:sideIn 1150ms cubic-bezier(.18,.84,.18,1) calc(var(--duration) * .23) forwards}.v2 .panel-shape.small{right:14vw;bottom:13vh;width:24vw;height:18vh;opacity:0;transform:translateY(44px);animation:shapeIn 900ms ease calc(var(--duration) * .31) forwards}.v2 .copy{margin-left:auto;width:min(760px,66vw)}.v2 .line-pass.l1{left:0;right:0;top:32vh}.v2 .line-pass.l2{left:0;right:0;bottom:21vh;animation-delay:calc(var(--duration) * .28)}.v2 .signal-point.p1{left:13vw;bottom:21vh}
+.v3 .main-shape{inset:26vh 10vw 16vh}.v3 .line-pass{height:3px;box-shadow:0 0 44px rgba(var(--link-rgb),.55)}.v3 .line-pass.l1{left:-10vw;right:-10vw;top:24vh}.v3 .line-pass.l2{left:-10vw;right:-10vw;top:42vh;animation-delay:calc(var(--duration) * .24)}.v3 .line-pass.l3{left:-10vw;right:-10vw;bottom:24vh;animation-delay:calc(var(--duration) * .29)}.v3 .ring.r1{width:36vw;height:36vw;right:-8vw;bottom:-10vw;opacity:.55}.v3 .ring.r2{width:20vw;height:20vw;left:-5vw;top:24vh;opacity:.45}
+.v4 .split-left{position:absolute;left:0;top:0;bottom:0;width:42vw;background:var(--base);transform:translateX(-100%);animation:splitIn 1100ms cubic-bezier(.18,.84,.18,1) calc(var(--duration) * .14) forwards}.v4 .split-left:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(var(--link-rgb),.30),transparent 38%),linear-gradient(180deg,transparent,rgba(0,0,0,.14))}.v4 .copy{margin-left:22vw;width:min(880px,72vw)}.v4 .main-shape{inset:19vh 7vw 13vh 28vw}.v4 .line-pass.l1{left:20vw;right:0;top:25vh}.v4 .line-pass.l2{left:24vw;right:0;bottom:22vh;animation-delay:calc(var(--duration) * .29)}.v4 .signal-point.p1{left:37vw;top:23vh}.v4 .ring.r1{width:23vw;height:23vw;left:4vw;bottom:12vh;border-color:rgba(255,255,255,.18);opacity:.5}.v4 .brandbar .logo-plate{background:transparent;box-shadow:none;border:0}
+.v5{background:linear-gradient(135deg,var(--bg-primary),var(--bg-light) 52%,var(--bg-primary))}.v5 .main-shape{inset:18vh 12vw 13vh;border-radius:34px;background:rgba(var(--bg-primary-rgb),.90)}.v5 .copy{text-align:center;display:grid;justify-items:center}.v5 .label{justify-content:center}.v5 .label:after{content:"";width:44px;height:3px;border-radius:999px;background:var(--link)}.v5 .ring.r1{width:34vw;height:34vw;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.24}.v5 .ring.r2{width:48vw;height:48vw;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.14}.v5 .line-pass.l1{left:16vw;right:16vw;top:28vh}.v5 .line-pass.l2{left:16vw;right:16vw;bottom:24vh;animation-delay:calc(var(--duration) * .28)}
+
+.plate-solid .logo-plate,.plate-auto.theme-light .logo-plate{background:linear-gradient(135deg,var(--base),#00142b);box-shadow:0 22px 58px rgba(var(--base-rgb),.26);border:0}
+.plate-none .logo-plate,.plate-auto.theme-dark .logo-plate{background:transparent;box-shadow:none;border:0}
+@keyframes gridDrift{from{background-position:0 0,0 0}to{background-position:0 160px,160px 0}}@keyframes topIn{to{opacity:1;transform:translateY(0)}}@keyframes shapeIn{to{opacity:1;transform:translateY(0) scale(1)}}@keyframes sideIn{to{opacity:1;transform:translateX(0) rotate(0)}}@keyframes softFloat{0%{transform:translateY(0) scale(1)}52%{transform:translateY(-1.5vh) scale(1.015)}100%{transform:translateY(-2.2vh) scale(1.025)}}@keyframes copyIn{to{opacity:1;transform:translateY(0)}}@keyframes sweepLine{0%{transform:translateX(-120%);opacity:0}14%,76%{opacity:1}100%{transform:translateX(120%);opacity:0}}@keyframes pointIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}@keyframes rotateRing{to{transform:rotate(360deg)}}@keyframes scaleLine{to{transform:scaleX(1)}}@keyframes finalIn{to{opacity:1;transform:scale(1)}}@keyframes endFlash{0%,82%{opacity:0}88%{opacity:.20}100%{opacity:0}}@keyframes splitIn{to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}`;
+}
+
+function paramScript() {
+  const open = "<" + "script>";
+  const close = "<" + "/script>";
+  const js = `
+(function(){
+  function q(v){return String(v||"").trim();}
+  function norm(v){v=q(v); if(!v)return ""; if(v.charAt(0)!=="#")v="#"+v; return v;}
+  var params = new URLSearchParams(location.search);
+  var scene = document.querySelector(".scene");
+  if (!scene) return;
+  var version = params.get("version");
+  var logoFit = params.get("logoFit");
+  var logoScale = params.get("logoScale");
+  var logoPlate = params.get("logoPlate");
+  var theme = params.get("theme");
+  if (version) { scene.classList.remove("v1","v2","v3","v4","v5"); scene.classList.add(version); }
+  if (logoFit) { scene.classList.remove("fit-auto","fit-wide","fit-compact","fit-tall"); scene.classList.add("fit-"+logoFit); }
+  if (logoScale) { scene.classList.remove("scale-normal","scale-large","scale-xlarge"); scene.classList.add("scale-"+logoScale); }
+  if (logoPlate) { scene.classList.remove("plate-auto","plate-none","plate-solid"); scene.classList.add("plate-"+logoPlate); }
+  if (theme) { scene.classList.remove("theme-dark","theme-light"); scene.classList.add("theme-"+theme); }
+  var colorMap = {base:"--base",muted:"--muted",link:"--link",bgPrimary:"--bg-primary",bgSecondary:"--bg-secondary",bgTertiary:"--bg-tertiary",bgLight:"--bg-light"};
+  Object.keys(colorMap).forEach(function(k){ var v=norm(params.get(k)); if(v) document.documentElement.style.setProperty(colorMap[k],v); });
+  var logo = params.get("logo");
+  if(logo){ document.querySelectorAll(".logo-img").forEach(function(img){ img.src = logo; }); }
+})();`;
+  return open + js + close;
+}
+
+function generatedHTML(d) {
+  const css = introCss(d);
+  const body = introMarkup(d);
+  const klass = "scene " + (d.version || "v3") + " theme-" + (d.themeMode || "dark") + " tone-" + (d.theme || "dark") + " fit-" + (d.logoFit || "auto") + " scale-" + (d.logoScale || "normal") + " plate-" + (d.logoPlate || "auto");
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
+    esc(d.title || "intro") +
+    '</title><style>' + css + '</style></head><body><section class="' + esc(klass) + '">' +
+    '<div class="split-left"></div><div class="panel-shape main-shape"></div><div class="panel-shape side"></div><div class="panel-shape small"></div><div class="ring r1"></div><div class="ring r2"></div><div class="line-pass l1"></div><div class="line-pass l2"></div><div class="line-pass l3"></div><div class="signal-point p1"></div><div class="footer-line"></div><div class="final-flash"></div>' +
+    body + '</section>' + paramScript() + '</body></html>';
+}
+
+function renderForhåndsvisning() {
+  const html = generatedHTML(getData());
+  if (lastForhåndsvisningUrl) URL.revokeObjectURL(lastForhåndsvisningUrl);
+  const blob = new Blob([html], { type: "text/html" });
+  lastForhåndsvisningUrl = URL.createObjectURL(blob);
+  $("preview").src = lastForhåndsvisningUrl;
+}
+
+let renderTimer;
+function renderSoon() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderForhåndsvisning, 120);
+}
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message || "Klar.";
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function saveBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+function saveFile(filename, content) {
+  saveBlob(filename, new Blob([content], { type: "text/html;charset=utf-8" }));
+}
+
+function downloadHtml() {
+  const d = getData();
+  saveFile(fileToken(d.title, "intro") + "-" + d.version + ".html", generatedHTML(d));
+  toast("HTML er lastet ned.");
+}
+
+function downloadAll() {
+  ["v1","v2","v3","v4","v5"].forEach((v, index) => {
+    const d = getData(v);
+    setTimeout(() => {
+      saveFile(fileToken(d.title, "intro") + "-" + v + ".html", generatedHTML(d));
+    }, index * 220);
+  });
+  toast("Alle 5 HTML-versjoner lastes ned.");
+}
+
+function writeRecorderHoldingScreen(win) {
+  win.document.open();
+  win.document.write('<!DOCTYPE html><html><head><title>Intro recorder</title><style>html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif;background:#001f3d;color:white;display:grid;place-items:center;overflow:hidden}div{width:min(760px,80vw);text-align:center}h1{font-size:clamp(34px,6vw,74px);line-height:.95;letter-spacing:-.04em;margin:0 0 18px}p{font-size:clamp(16px,2vw,24px);line-height:1.35;color:rgba(255,255,255,.78)}</style></head><body><div><h1>Opptaksvindu</h1><p>Når du blir spurt hva du vil dele, velg dette vinduet. Introen starter etter at opptaket begynner.</p></div></body></html>');
+  win.document.close();
+}
+
+function pickMimeType() {
+  const options = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  if (!window.MediaRecorder) return "";
+  for (let i = 0; i < options.length; i++) {
+    if (MediaRecorder.isTypeSupported(options[i])) return options[i];
+  }
+  return "";
+}
+
+async function recordWebm() {
+  const d = getData();
+  const html = generatedHTML(d);
+  const filename = fileToken(d.title, "intro") + "-" + d.version + ".webm";
+  const player = window.open("", "intro_recorder_window", "popup,width=1280,height=720");
+
+  if (!player) {
+    toast("Popup ble blokkert. Tillat popuper og prøv igjen.");
+    return;
+  }
+
+  writeRecorderHoldingScreen(player);
+  player.focus();
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) {
+    toast("Videoopptak støttes ikke her. Bruk Chrome eller Edge.");
+    return;
+  }
+
+  try {
+    toast("Velg opptaksvinduet i skjermvelgeren.");
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+      audio: false
+    });
+
+    const mimeType = pickMimeType();
+    const chunks = [];
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size) chunks.push(event.data);
+    };
+
+    recorder.onstop = () => {
+      stream.getTracks().forEach(track => track.stop());
+      saveBlob(filename, new Blob(chunks, { type: mimeType || "video/webm" }));
+      toast("Video er lastet ned som WebM.");
+    };
+
+    recorder.start(250);
+    await new Promise(resolve => setTimeout(resolve, 550));
+    player.document.open();
+    player.document.write(html);
+    player.document.close();
+    player.focus();
+
+    setTimeout(() => {
+      if (recorder.state !== "inactive") recorder.stop();
+    }, d.duration + 900);
+  } catch (error) {
+    toast("Opptak ble avbrutt eller blokkert. Bruk Chrome/Edge og velg opptaksvinduet.");
+  }
+}
+
+function syncColorUi(name, source) {
+  const picker = $(name + "Picker");
+  const text = $(name + "Text");
+  if (source === "picker") {
+    text.value = picker.value.slice(1).toLowerCase();
+  } else {
+    const normalized = normalizeHex(text.value, colorDefaults[name]);
+    picker.value = normalized;
+    text.value = normalized.slice(1);
+  }
+  renderSoon();
+}
+
+function resetColors() {
+  applyThemePreset();
+}
+
+function fillSample() {
+  $("labelText").value = "Webinar";
+  $("titleText").value = "Smartere digitale arbeidsflyter";
+  $("subtitleText").value = "En fokusert økt om praktiske rutiner, ryddigere overleveringer og bedre kundeoppfølging.";
+  $("line1").value = "Direktesendt økt";
+  $("line2").value = "30 minutter";
+  renderForhåndsvisning();
+}
+
+inputIds.forEach(id => {
+  $(id).addEventListener("input", renderSoon);
+  $(id).addEventListener("change", renderSoon);
+});
+
+colorNames.forEach(name => {
+  $(name + "Picker").addEventListener("input", () => syncColorUi(name, "picker"));
+  $(name + "Text").addEventListener("input", renderSoon);
+  $(name + "Text").addEventListener("blur", () => syncColorUi(name, "text"));
+});
+
+$("themePreset").addEventListener("change", applyThemePreset);
+
+$("logoFile").addEventListener("change", event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    embeddedLogo = String(reader.result || "");
+    $("logoState").textContent = "Innebygd logo er lastet: " + file.name + ". Eksportene blir selvstendige.";
+    renderForhåndsvisning();
+  };
+  reader.readAsDataURL(file);
+});
+
+$("clearLogo").addEventListener("click", () => {
+  embeddedLogo = "";
+  $("logoFile").value = "";
+  $("logoUrl").value = DEFAULT_LOGO_URL;
+  $("logoState").textContent = "Standardlogoen har innebygd reserve. Opplasting bygger logoen inn i filen, slik at eksporten blir helt selvstendig.";
+  renderForhåndsvisning();
+});
+
+$("replay").addEventListener("click", renderForhåndsvisning);
+$("downloadHtml").addEventListener("click", downloadHtml);
+$("downloadAll").addEventListener("click", downloadAll);
+$("recordWebm").addEventListener("click", recordWebm);
+$("fillSample").addEventListener("click", fillSample);
+$("resetColors").addEventListener("click", resetColors);
+
+renderForhåndsvisning();
+</script>
+</body>
+</html>
