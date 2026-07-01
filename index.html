@@ -121,6 +121,37 @@
     text-transform: uppercase;
   }
 
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    flex: 0 0 auto;
+    padding: 0;
+    border-radius: 6px;
+    accent-color: #0075db;
+    cursor: pointer;
+  }
+  .toggle-row label {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toggle-hint {
+    margin: 6px 0 0;
+    color: #68778d;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
   input, textarea, select {
     width: 100%;
     min-width: 0;
@@ -412,6 +443,12 @@
         <option value="18000">18 sekunder</option>
       </select>
 
+      <div class="toggle-row">
+        <input type="checkbox" id="showSlate" />
+        <label for="showSlate">Vis avsluttende sluttskjerm</label>
+      </div>
+      <p class="toggle-hint">Av: introen avsluttes på hovedkomposisjonen. På: legg til et sentrert sluttkort med logo og tittel.</p>
+
       <div class="section-title">Finjuster farger</div>
       <div class="color-grid">
         <div><label>Tekst base / mørk</label><div class="color-control"><input id="basePicker" type="color" value="#001f3d" /><input id="baseText" type="text" value="001f3d" /></div></div>
@@ -518,7 +555,7 @@ const themePresets = {
 
 const inputIds = [
   "logoUrl", "logoFit", "logoScale", "logoPlate", "labelText", "titleText", "subtitleText",
-  "line1", "line2", "version", "themePreset", "duration",
+  "line1", "line2", "version", "themePreset", "duration", "showSlate",
   "baseText", "mutedText", "linkText", "bgPrimaryText", "bgSecondaryText", "bgTertiaryText", "bgLightText"
 ];
 
@@ -598,6 +635,7 @@ function getData(overrideVersjon) {
     theme: raw("themePreset") || "dark",
     themeMode: getThemePreset().mode || "dark",
     duration: Number(raw("duration") || 12000),
+    showSlate: !!($("showSlate") && $("showSlate").checked),
     colors: getColors()
   };
 }
@@ -627,7 +665,7 @@ function introMarkup(d) {
   const content = (d.label || d.title || d.subtitle || d.line1 || d.line2)
     ? '<main class="content"><div class="copy">' + label + title + subtitle + meta + '</div></main>'
     : "";
-  const slate = (d.logoUrl || d.label || d.title)
+  const slate = (d.showSlate && (d.logoUrl || d.label || d.title))
     ? '<section class="slate"><div class="slate-inner">' + lockupMarkup(d, "slate-lockup") + (d.title ? '<div class="slate-title">' + esc(d.title) + '</div>' : "") + (d.label ? '<div class="slate-label">' + esc(d.label) + '</div>' : "") + '</div></section>'
     : "";
   return brandbar + content + slate;
@@ -752,10 +790,11 @@ function generatedHTML(d) {
   const css = introCss(d);
   const body = introMarkup(d);
   const klass = "scene " + (d.version || "v3") + " theme-" + (d.themeMode || "dark") + " tone-" + (d.theme || "dark") + " fit-" + (d.logoFit || "auto") + " scale-" + (d.logoScale || "normal") + " plate-" + (d.logoPlate || "auto");
+  const finalFlash = d.showSlate ? '<div class="final-flash"></div>' : "";
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' +
     esc(d.title || "intro") +
     '</title><style>' + css + '</style></head><body><section class="' + esc(klass) + '">' +
-    '<div class="split-left"></div><div class="panel-shape main-shape"></div><div class="panel-shape side"></div><div class="panel-shape small"></div><div class="ring r1"></div><div class="ring r2"></div><div class="line-pass l1"></div><div class="line-pass l2"></div><div class="line-pass l3"></div><div class="signal-point p1"></div><div class="footer-line"></div><div class="final-flash"></div>' +
+    '<div class="split-left"></div><div class="panel-shape main-shape"></div><div class="panel-shape side"></div><div class="panel-shape small"></div><div class="ring r1"></div><div class="ring r2"></div><div class="line-pass l1"></div><div class="line-pass l2"></div><div class="line-pass l3"></div><div class="signal-point p1"></div><div class="footer-line"></div>' + finalFlash +
     body + '</section>' + paramScript() + '</body></html>';
 }
 
